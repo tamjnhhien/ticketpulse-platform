@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EvidenceGrid from '../../components/EvidenceGrid.astro';
+import { EVIDENCE_CATALOG, loadEvidenceRecords, withBase } from '../../lib/evidence';
+
+const records = loadEvidenceRecords();
+const measuredCount = Array.from(records.values()).filter((r) => r.status === 'measured').length;
+const validatedCount = Array.from(records.values()).filter((r) => r.status === 'validated').length;
+const documentedCount = Array.from(records.values()).filter((r) => r.status === 'documented').length;
+const unmeasuredCount = EVIDENCE_CATALOG.filter((item) => !records.has(item.id)).length;
+---
+
+<BaseLayout
+  title="TicketPulse Platform — SRE Evidence Portal"
+  description="Static evidence portal for the TicketPulse Kubernetes, GitOps, observability, security, and reliability platform."
+  lang="en"
+  altHref={withBase('')}
+  altLabel="VI"
+>
+  <section class="hero">
+    <h1>TicketPulse Platform — Evidence Portal</h1>
+    <p>
+      Platform and SRE layer for TicketPulse (kind Kubernetes, Terraform, Helm, Argo CD,
+      Observability, Kyverno/Vault, Chaos &amp; Restore drills). Current milestone:
+      <strong>Phase 0 (foundation &amp; CI)</strong> — every item without a CI-generated evidence
+      JSON file is rendered as <strong>Not measured yet</strong>.
+    </p>
+  </section>
+
+  <section class="summary-row" aria-label="Status summary">
+    <div class="stat-box">
+      <div class="stat-value">{measuredCount}</div>
+      <div class="stat-label">measured (real cluster)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{validatedCount}</div>
+      <div class="stat-label">validated (static / mock)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{documentedCount}</div>
+      <div class="stat-label">documented (ADR / doc)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{unmeasuredCount}</div>
+      <div class="stat-label">Not measured yet (no file)</div>
+    </div>
+  </section>
+
+  <EvidenceGrid lang="en" />
+</BaseLayout>

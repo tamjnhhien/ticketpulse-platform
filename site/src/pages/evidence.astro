@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EVIDENCE_CATALOG, loadEvidenceRecords, withBase } from '../lib/evidence';
+
+const records = loadEvidenceRecords();
+---
+
+<BaseLayout
+  title="Bằng chứng — TicketPulse Platform"
+  description="Hợp đồng bằng chứng và danh mục kiểm chứng cho TicketPulse Platform."
+  lang="vi"
+  altHref={withBase('en/evidence/')}
+  altLabel="EN"
+>
+  <section class="hero">
+    <h1>Hợp đồng &amp; danh mục bằng chứng</h1>
+    <p>
+      Cổng này chỉ chấp nhận ba nhãn trong schema: <code>measured</code>, <code>validated</code>,
+      và <code>documented</code>. Trạng thái <strong>Chưa đo</strong> được suy ra khi chưa có file
+      JSON nào được tạo từ CI — không tạo JSON giả.
+    </p>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Phase</th>
+          <th>Hạng mục</th>
+          <th>Trạng thái hiện tại</th>
+          <th>Bằng chứng</th>
+        </tr>
+      </thead>
+      <tbody>
+        {EVIDENCE_CATALOG.map((item) => {
+          const rec = records.get(item.id);
+          return (
+            <tr>
+              <td><code>{item.id}</code></td>
+              <td>Phase {item.phase}</td>
+              <td>{item.titleVi}</td>
+              <td>
+                {rec ? (
+                  <span class={`badge badge-${rec.result === 'fail' ? 'fail' : rec.status}`}>
+                    {rec.result ? `${rec.status} (${rec.result})` : rec.status}
+                  </span>
+                ) : (
+                  <span class="badge badge-unmeasured">○ Chưa đo</span>
+                )}
+              </td>
+              <td>
+                {rec?.run_url ? (
+                  <a href={rec.run_url} target="_blank" rel="noopener noreferrer">
+                    Actions run
+                  </a>
+                ) : rec?.source_url ? (
+                  <a href={rec.source_url} target="_blank" rel="noopener noreferrer">
+                    Nguồn
+                  </a>
+                ) : (
+                  '—'
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top: 1.25rem;">
+    <a href={withBase('')}>← Quay về trang tổng quan</a>
+  </p>
+</BaseLayout>

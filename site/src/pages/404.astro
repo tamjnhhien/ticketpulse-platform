@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/evidence';
+---
+
+<BaseLayout
+  title="404 — TicketPulse Platform"
+  description="Page not found / Không tìm thấy trang."
+  lang="vi"
+  altHref={withBase('en/')}
+  altLabel="EN"
+>
+  <section class="hero">
+    <h1>404 — Không tìm thấy trang / Page Not Found</h1>
+    <p>
+      Đường dẫn bạn yêu cầu không tồn tại trên cổng bằng chứng tĩnh này.
+      <br />
+      The requested path does not exist on this static evidence portal.
+    </p>
+    <p>
+      <a href={withBase('')}>Trang chủ tiếng Việt</a> ·{' '}
+      <a href={withBase('evidence/')}>Danh mục bằng chứng (VI)</a> ·{' '}
+      <a href={withBase('en/')}>English Overview</a> ·{' '}
+      <a href={withBase('en/evidence/')}>Evidence Catalog (EN)</a>
+    </p>
+  </section>
+</BaseLayout>

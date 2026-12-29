@@ -1,0 +1,100 @@
+name: Pages
+
+on:
+  # TODO (Phase 1): remove the `push` trigger once `e2e.yml` invokes `pages.yml`
+  # via `workflow_call` so a single commit on `main` does not deploy twice.
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Note: Concurrency is scoped exclusively to the `deploy` job using the dedicated
+# `pages-deploy` group. Calling workflows (such as `e2e.yml`) MUST use their own
+# distinct concurrency group so caller and callee never block or cancel each other.
+
+jobs:
+  build:
+    name: Build Astro portal
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-build-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Load evidence branch if it exists
+        env:
+          REPO_URL: https://github.com/tamjnhhien/ticketpulse-platform.git
+        run: |
+          set -euo pipefail
+          rc=0
+          git ls-remote --exit-code --heads "$REPO_URL" evidence >/dev/null || rc=$?
+          if [ "$rc" -eq 2 ]; then
+            echo "Branch 'evidence' does not exist yet; building portal with unmeasured defaults."
+          elif [ "$rc" -ne 0 ]; then
+            echo "Failed to query remote 'evidence' branch (exit code $rc)." >&2
+            exit "$rc"
+          else
+            echo "Fetching 'evidence' branch..."
+            tmpdir="$(mktemp -d)"
+            git clone --depth=1 --single-branch --branch evidence "$REPO_URL" "$tmpdir"
+            if [ -d "$tmpdir/evidence" ]; then
+              find "$tmpdir/evidence" -maxdepth 2 -type f -name '*.json' ! -name 'schema.json' -exec cp {} evidence/ \;
+            fi
+            rm -rf "$tmpdir"
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: true
+          cache-dependency-glob: "scripts/uv.lock"
+
+      - name: Validate evidence files before build
+        run: uv run --project scripts --frozen python scripts/validate_evidence.py evidence
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23.5"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Install site dependencies
+        run: npm --prefix site ci --no-audit --no-fund
+
+      - name: Build Astro site
+        run: npm --prefix site run build
+
+      - name: Verify built dist internal links, assets, and 404.html
+        run: uv run --project scripts --frozen python scripts/verify_site_dist.py site/dist --base /ticketpulse-platform
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write # Required to publish static artifact to GitHub Pages
+      id-token: write # Required for GitHub Pages OIDC deployment attestation
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

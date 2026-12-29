@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EvidenceGrid from '../components/EvidenceGrid.astro';
+import { EVIDENCE_CATALOG, loadEvidenceRecords, withBase } from '../lib/evidence';
+
+const records = loadEvidenceRecords();
+const measuredCount = Array.from(records.values()).filter((r) => r.status === 'measured').length;
+const validatedCount = Array.from(records.values()).filter((r) => r.status === 'validated').length;
+const documentedCount = Array.from(records.values()).filter((r) => r.status === 'documented').length;
+const unmeasuredCount = EVIDENCE_CATALOG.filter((item) => !records.has(item.id)).length;
+---
+
+<BaseLayout
+  title="TicketPulse Platform — Cổng bằng chứng SRE"
+  description="Cổng bằng chứng tĩnh cho tầng hạ tầng, GitOps, quan sát, bảo mật và độ tin cậy của TicketPulse."
+  lang="vi"
+  altHref={withBase('en/')}
+  altLabel="EN"
+>
+  <section class="hero">
+    <h1>TicketPulse Platform — Cổng bằng chứng</h1>
+    <p>
+      Tầng Platform/SRE cho ứng dụng TicketPulse (Kubernetes kind, Terraform, Helm, Argo CD,
+      Observability, Kyverno/Vault, Chaos &amp; Restore drill). Trạng thái hiện tại:
+      <strong>Phase 0 (nền tảng &amp; CI)</strong> — mọi mục chưa có file JSON bằng chứng đều hiển
+      thị rõ <strong>Chưa đo</strong>.
+    </p>
+  </section>
+
+  <section class="summary-row" aria-label="Tóm tắt trạng thái">
+    <div class="stat-box">
+      <div class="stat-value">{measuredCount}</div>
+      <div class="stat-label">measured (đo cụm thật)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{validatedCount}</div>
+      <div class="stat-label">validated (tĩnh / mock)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{documentedCount}</div>
+      <div class="stat-label">documented (tài liệu)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{unmeasuredCount}</div>
+      <div class="stat-label">Chưa đo (chưa có file)</div>
+    </div>
+  </section>
+
+  <EvidenceGrid lang="vi" />
+</BaseLayout>

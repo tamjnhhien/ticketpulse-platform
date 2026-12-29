@@ -1,0 +1,89 @@
+---
+import '../styles/global.css';
+import { withBase } from '../lib/evidence';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: 'vi' | 'en';
+  altHref: string;
+  altLabel: string;
+}
+
+const { title, description, lang, altHref, altLabel } = Astro.props;
+const homeHref = lang === 'vi' ? withBase('') : withBase('en/');
+const evidenceHref = lang === 'vi' ? withBase('evidence/') : withBase('en/evidence/');
+const navHome = lang === 'vi' ? 'Tổng quan' : 'Overview';
+const navEvidence = lang === 'vi' ? 'Bằng chứng' : 'Evidence';
+const noticeText =
+  lang === 'vi'
+    ? 'Lưu ý: Trang này là cổng bằng chứng tĩnh trên GitHub Pages, chỉ hiển thị số liệu do GitHub Actions đo trên cụm kind tạm. Đây KHÔNG phải hệ thống live hay production.'
+    : 'Note: This site is a static GitHub Pages evidence portal showing measurements captured by GitHub Actions on ephemeral kind clusters. It is NOT a live or production environment.';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+  </head>
+  <body>
+    <header>
+      <div class="container nav-bar">
+        <a class="brand" href={homeHref}>TicketPulse Platform</a>
+        <nav class="nav-links" aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Primary navigation'}>
+          <a href={homeHref}>{navHome}</a>
+          <a href={evidenceHref}>{navEvidence}</a>
+          <a
+            href="https://github.com/tamjnhhien/ticketpulse-platform"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a class="lang-switch" href={altHref}>{altLabel}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="notice" role="note">
+        {noticeText}
+      </div>
+      <slot />
+    </main>
+
+    <footer>
+      <div class="container">
+        {lang === 'vi' ? (
+          <span>
+            Kho nền tảng cho ứng dụng{' '}
+            <a
+              href="https://github.com/tamjnhhien/ticketpulse"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              tamjnhhien/ticketpulse
+            </a>
+            . Mọi số liệu đều gắn với đường dẫn GitHub Actions run thật.
+          </span>
+        ) : (
+          <span>
+            Platform repository for{' '}
+            <a
+              href="https://github.com/tamjnhhien/ticketpulse"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              tamjnhhien/ticketpulse
+            </a>
+            . Every metric links to its source GitHub Actions run.
+          </span>
+        )}
+      </div>
+    </footer>
+  </body>
+</html>

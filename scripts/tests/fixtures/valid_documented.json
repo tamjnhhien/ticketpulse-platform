@@ -1,0 +1,7 @@
+{
+  "id": "adr-001-versions",
+  "status": "documented",
+  "captured_at": "2026-12-29T17:00:00Z",
+  "source_url": "https://github.com/tamjnhhien/ticketpulse-platform/blob/main/docs/adr/001-versions.md",
+  "summary": "Pinned toolchain versions and SHA-256 verification policy."
+}
