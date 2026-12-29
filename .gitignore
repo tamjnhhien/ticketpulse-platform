@@ -1,0 +1,15 @@
+.tools/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+site/dist/
+site/.astro/
+# Evidence is written by CI to the `evidence` branch, never committed to main.
+evidence/results/
+.env
+.env.*
+!.env.example
+*.tfstate*
+.terraform/
+.DS_Store

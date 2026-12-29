@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamjnhhien.github.io/ticketpulse-platform/evidence.schema.json",
+  "title": "Evidence record",
+  "description": "One verifiable result. A check without a record is shown as not measured; there is no status for that.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "status", "captured_at"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80 },
+    "status": { "enum": ["measured", "validated", "documented"] },
+    "result": { "enum": ["pass", "fail"] },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "run_url": {
+      "type": "string",
+      "pattern": "^https://github\\.com/tamjnhhien/ticketpulse-platform/actions/runs/[0-9]+(/attempts/[0-9]+)?$"
+    },
+    "source_url": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "environment": { "type": "string", "minLength": 1 },
+    "metrics": { "type": "array", "items": { "$ref": "#/$defs/metric" } }
+  },
+  "oneOf": [
+    {
+      "properties": { "status": { "const": "measured" }, "metrics": { "minItems": 1 } },
+      "required": ["run_url", "commit", "result", "metrics", "environment"]
+    },
+    {
+      "properties": { "status": { "const": "validated" } },
+      "required": ["run_url", "commit", "result"]
+    },
+    {
+      "properties": { "status": { "const": "documented" } },
+      "propertyNames": { "enum": ["id", "status", "captured_at", "source_url"] },
+      "required": ["source_url"]
+    }
+  ],
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "unit"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1 },
+        "threshold": { "type": "number" }
+      }
+    }
+  }
+}

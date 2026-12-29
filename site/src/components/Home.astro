@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { evidence } from '../data/evidence';
+import { checks, phases, type Lang } from '../data/plan';
+import { href, ui } from '../data/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const labels = [
+  ['measured', t.measured, t.measuredHelp],
+  ['validated', t.validated, t.validatedHelp],
+  ['documented', t.documented, t.documentedHelp],
+  ['missing', t.missing, t.missingHelp],
+];
+---
+<Layout lang={lang} page="" title={`ticketpulse-platform: ${t.tagline}`} description={t.lead}>
+  <section class="hero">
+    <h1>{t.tagline}</h1>
+    <p class="lead">{t.lead}</p>
+    <p class="notice">{t.notLive}</p>
+  </section>
+
+  <section>
+    <h2>{t.progress}</h2>
+    <p>{t.recorded(evidence.size, checks.length)}. <a href={href(lang, 'evidence')}>{t.seeAll}</a></p>
+    <ol class="phases">
+      {phases.map((phase) => (
+        <li class={phase.state}>
+          <span class="num" aria-hidden="true">{phase.id}</span>
+          <span>{phase.title[lang]}</span>
+          <span class="state">{t[phase.state]}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h2>{t.how}</h2>
+    <ol class="steps">{t.steps.map((step) => <li>{step}</li>)}</ol>
+  </section>
+
+  <section>
+    <h2>{t.labels}</h2>
+    <dl class="labels">
+      {labels.map(([kind, name, help]) => (
+        <div><dt><span class:list={['badge', kind]}>{name}</span></dt><dd>{help}</dd></div>
+      ))}
+    </dl>
+  </section>
+</Layout>

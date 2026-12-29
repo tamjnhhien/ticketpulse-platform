@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href } from '../data/ui';
+---
+<Layout lang="vi" page="" notFound title="404 | ticketpulse-platform" description="Không tìm thấy trang. Page not found.">
+  <section class="hero">
+    <h1>Không tìm thấy trang</h1>
+    <p class="lead">Địa chỉ này không có trên cổng bằng chứng. <a href={href('vi')}>Về trang tổng quan</a></p>
+    <p class="lead" lang="en">This page does not exist. <a href={href('en')}>Go to the overview</a></p>
+  </section>
+</Layout>

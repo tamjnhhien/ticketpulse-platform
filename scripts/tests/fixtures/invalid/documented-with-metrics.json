@@ -1,0 +1,14 @@
+{
+  "id": "documented-with-metrics",
+  "status": "documented",
+  "captured_at": "2027-01-01T00:00:00Z",
+  "source_url": "https://github.com/tamjnhhien/ticketpulse-platform/blob/main/README.md",
+  "metrics": [
+    {
+      "name": "http_p95",
+      "value": 1.5,
+      "unit": "ms",
+      "threshold": 1
+    }
+  ]
+}

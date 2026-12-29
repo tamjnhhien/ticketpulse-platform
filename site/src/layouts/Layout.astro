@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import type { Lang } from '../data/plan';
+import { asset, href, ui } from '../data/ui';
+
+interface Props { lang: Lang; page: '' | 'evidence'; title: string; description: string; notFound?: boolean }
+const { lang, page, title, description, notFound = false } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'vi' ? 'en' : 'vi';
+const absolute = (path: string) => new URL(path, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    {notFound
+      ? <meta name="robots" content="noindex" />
+      : <Fragment>
+          <link rel="canonical" href={absolute(href(lang, page))} />
+          <link rel="alternate" hreflang="vi" href={absolute(href('vi', page))} />
+          <link rel="alternate" hreflang="en" href={absolute(href('en', page))} />
+        </Fragment>}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="bar">
+      <nav class="wrap" aria-label="ticketpulse-platform">
+        <a class="brand" href={href(lang)}>ticketpulse-platform</a>
+        <a href={href(lang)} aria-current={!notFound && page === '' ? 'page' : undefined}>{t.home}</a>
+        <a href={href(lang, 'evidence')} aria-current={page === 'evidence' ? 'page' : undefined}>{t.evidence}</a>
+        <a class="lang" href={href(other, page)} lang={other} hreflang={other}>{t.other}</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <a href="https://github.com/tamjnhhien/ticketpulse-platform">{t.code}</a>
+        <a href="https://github.com/tamjnhhien/ticketpulse">{t.app}</a>
+      </div>
+    </footer>
+  </body>
+</html>

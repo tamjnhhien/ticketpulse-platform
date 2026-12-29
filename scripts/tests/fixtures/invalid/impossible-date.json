@@ -1,0 +1,17 @@
+{
+  "id": "impossible-date",
+  "status": "measured",
+  "result": "fail",
+  "captured_at": "2027-02-30T00:00:00Z",
+  "commit": "0000000000000000000000000000000000000000",
+  "run_url": "https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/1",
+  "environment": "test fixture, not a real run",
+  "metrics": [
+    {
+      "name": "http_p95",
+      "value": 1.5,
+      "unit": "ms",
+      "threshold": 1
+    }
+  ]
+}

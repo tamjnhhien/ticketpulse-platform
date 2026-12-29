@@ -1,0 +1,7 @@
+{
+  "id": "validated-without-commit",
+  "result": "fail",
+  "captured_at": "2027-01-01T00:00:00Z",
+  "run_url": "https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/1",
+  "status": "validated"
+}

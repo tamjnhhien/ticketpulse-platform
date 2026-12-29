@@ -1,0 +1,60 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { evidence } from '../data/evidence';
+import { checks, phases, type Lang } from '../data/plan';
+import { ui } from '../data/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const groups = phases
+  .map((phase) => ({ phase, items: checks.filter((check) => check.phase === phase.id) }))
+  .filter(({ items }) => items.length > 0);
+const number = new Intl.NumberFormat(lang);
+const day = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh' });
+---
+<Layout lang={lang} page="evidence" title={`${t.evidence} | ticketpulse-platform`} description={t.evidenceLead}>
+  <section class="hero">
+    <h1>{t.evidence}</h1>
+    <p class="lead">{t.evidenceLead}</p>
+    <p class="notice">{t.recorded(evidence.size, checks.length)}. {t.notLive}</p>
+  </section>
+
+  {groups.map(({ phase, items }) => (
+    <section class="group">
+      <h2>{t.phase} {phase.id}: {phase.title[lang]}</h2>
+      <ul class="checks">
+        {items.map((check) => {
+          const record = evidence.get(check.id);
+          const link = record?.run_url ?? record?.source_url;
+          return (
+            <li id={check.id}>
+              <h3>{check.title[lang]}</h3>
+              <p class="muted">{check.question[lang]}</p>
+              <div class="badges">
+                <span class:list={['badge', record?.status ?? 'missing']}>{t[record?.status ?? 'missing']}</span>
+                {record?.result && <span class:list={['result', record.result]}>{t[record.result]}</span>}
+              </div>
+              {record?.metrics && (
+                <ul class="metrics">
+                  {record.metrics.map((metric) => (
+                    <li>
+                      {metric.name}: {number.format(metric.value)} {metric.unit}
+                      {metric.threshold !== undefined && ` (${t.threshold} ${number.format(metric.threshold)})`}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {record && link && (
+                <p>
+                  <a href={link}>{record.run_url ? t.run : t.source}<span class="visually-hidden">: {check.title[lang]}</span></a>
+                  <span class="muted"> <time datetime={record.captured_at}>{day.format(new Date(record.captured_at))}</time> {record.environment}</span>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</Layout>
