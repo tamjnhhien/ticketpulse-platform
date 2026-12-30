@@ -46,10 +46,17 @@ def discover_evidence_files(target: Path, schema_path: Path) -> list[Path]:
     return files
 
 
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"{value} is not valid JSON")
+
+
 def validate_file(path: Path, validator: Draft202012Validator) -> list[str]:
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+        payload = json.loads(
+            path.read_text(encoding="utf-8"),
+            parse_constant=_reject_constant,
+        )
+    except ValueError as exc:
         return [f"{path}: invalid JSON ({exc})"]
 
     errors = sorted(validator.iter_errors(payload), key=lambda err: list(err.path))
@@ -57,6 +64,11 @@ def validate_file(path: Path, validator: Draft202012Validator) -> list[str]:
     for err in errors:
         location = ".".join(str(p) for p in err.path) or "<root>"
         formatted.append(f"{path}: [{location}] {err.message}")
+
+    if isinstance(payload, dict) and payload.get("id") != path.stem:
+        formatted.append(
+            f"{path}: [id] '{payload.get('id')}' must match file name '{path.stem}'"
+        )
     return formatted
 
 

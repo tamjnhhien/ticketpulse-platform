@@ -13,14 +13,14 @@ verify: tools
 	"$(TOOLS_BIN_DIR)/zizmor" --offline .github/workflows
 	@echo "==> 3/6 gitleaks (full git history)"
 	"$(TOOLS_BIN_DIR)/gitleaks" git --verbose --redact --no-banner .
-	@echo "==> 4/6 evidence validation & unit tests"
-	uv run --project scripts python scripts/validate_evidence.py evidence
-	uv run --project scripts pytest -v scripts/tests
-	@echo "==> 5/6 Astro portal build"
+	@echo "==> 4/6 Astro portal build"
 	npm --prefix site ci --no-audit --no-fund
 	npm --prefix site run build
-	@echo "==> 6/6 dist internal links and assets check"
-	uv run --project scripts python scripts/verify_site_dist.py site/dist --base "$(SITE_BASE)"
+	@echo "==> 5/6 dist internal links and assets check"
+	uv run --project scripts --locked python scripts/verify_site_dist.py site/dist --base "$(SITE_BASE)"
+	@echo "==> 6/6 evidence validation & full test suite"
+	uv run --project scripts --locked python scripts/validate_evidence.py evidence
+	uv run --project scripts --locked pytest -v scripts/tests
 
 up:
 	@echo "up: chưa có, thuộc Phase 1" >&2

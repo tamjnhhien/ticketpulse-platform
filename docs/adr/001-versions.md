@@ -30,7 +30,6 @@ Pin every tool used in Phase 0 to an explicit release version, verify downloaded
 | `actions/checkout` | `v7.0.1` | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | `actions/setup-node` | `v7.2.0` | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
 | `astral-sh/setup-uv` | `v10.4.2` | `36300bab3f61b84e19f32b6bd26b7897f3c7e951` |
-| `actions/configure-pages` | `v6.0.0` | `45bfe0192ca1faeb007ade9deae92b16b8254a0d` |
 | `actions/upload-pages-artifact` | `v5.0.1` | `184611a949513b20f61dfa428290541c8711cfdf` |
 | `actions/deploy-pages` | `v5.0.1` | `368f82528645a54fb793d4d04e342629a3f51346` |
 
@@ -48,6 +47,7 @@ These versions from `docs/MASTER_PROMPT.md` will be verified against each projec
 
 1. **Using floating major tags (`@v4`, `latest`) or third-party wrapper Actions for `actionlint`/`zizmor`/`gitleaks`:** Rejected because wrapper Actions often lag behind or obscure binary versions, making CI diverge from local `make verify`.
 2. **Installing via `apt` / `brew` without version pinning:** Rejected because OS package repositories ship different versions between macOS, Ubuntu runners, and local Linux machines.
+3. **Calling `actions/configure-pages` inside the `build` job of `pages.yml`:** Removed because `site` and `base: '/ticketpulse-platform'` are fixed in `site/astro.config.mjs`, and `configure-pages` queries the GitHub Pages REST API while the `build` job is intentionally restricted to `permissions: contents: read` (only `deploy` receives `pages: write` and `id-token: write`).
 
 ## Trade-offs
 

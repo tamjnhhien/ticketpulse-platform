@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EVIDENCE_CATALOG, loadEvidenceRecords, withBase } from '../lib/evidence';
-
-const records = loadEvidenceRecords();
+import EvidenceCatalogList from '../components/EvidenceCatalogList.astro';
+import { withBase } from '../lib/evidence';
 ---
 
 <BaseLayout
@@ -21,55 +20,9 @@ const records = loadEvidenceRecords();
     </p>
   </section>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Phase</th>
-          <th>Hạng mục</th>
-          <th>Trạng thái hiện tại</th>
-          <th>Bằng chứng</th>
-        </tr>
-      </thead>
-      <tbody>
-        {EVIDENCE_CATALOG.map((item) => {
-          const rec = records.get(item.id);
-          return (
-            <tr>
-              <td><code>{item.id}</code></td>
-              <td>Phase {item.phase}</td>
-              <td>{item.titleVi}</td>
-              <td>
-                {rec ? (
-                  <span class={`badge badge-${rec.result === 'fail' ? 'fail' : rec.status}`}>
-                    {rec.result ? `${rec.status} (${rec.result})` : rec.status}
-                  </span>
-                ) : (
-                  <span class="badge badge-unmeasured">○ Chưa đo</span>
-                )}
-              </td>
-              <td>
-                {rec?.run_url ? (
-                  <a href={rec.run_url} target="_blank" rel="noopener noreferrer">
-                    Actions run
-                  </a>
-                ) : rec?.source_url ? (
-                  <a href={rec.source_url} target="_blank" rel="noopener noreferrer">
-                    Nguồn
-                  </a>
-                ) : (
-                  '—'
-                )}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
+  <EvidenceCatalogList lang="vi" />
 
-  <p style="margin-top: 1.25rem;">
+  <p class="back-link">
     <a href={withBase('')}>← Quay về trang tổng quan</a>
   </p>
 </BaseLayout>

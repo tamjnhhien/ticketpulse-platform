@@ -1,0 +1,122 @@
+---
+import { EVIDENCE_CATALOG, loadEvidenceRecords, shortCommit } from '../lib/evidence';
+
+interface Props {
+  lang: 'vi' | 'en';
+}
+
+const { lang } = Astro.props;
+const records = loadEvidenceRecords();
+const thresholdLabel = lang === 'vi' ? 'ngưỡng' : 'threshold';
+---
+
+<ul class="evidence-list" aria-label={lang === 'vi' ? 'Danh mục bằng chứng' : 'Evidence catalog'}>
+  {EVIDENCE_CATALOG.map((item) => {
+    const rec = records.get(item.id);
+    const title = lang === 'vi' ? item.titleVi : item.titleEn;
+    const desc = lang === 'vi' ? item.descVi : item.descEn;
+    const commitShort = shortCommit(rec?.commit);
+
+    let badgeClass = 'badge badge-unmeasured';
+    let badgeText = lang === 'vi' ? '○ Chưa đo' : '○ Not measured yet';
+
+    if (rec) {
+      if (rec.result === 'fail') {
+        badgeClass = 'badge badge-fail';
+        badgeText = `✕ ${rec.status} (fail)`;
+      } else if (rec.status === 'measured') {
+        badgeClass = 'badge badge-measured';
+        badgeText = '✓ measured (pass)';
+      } else if (rec.status === 'validated') {
+        badgeClass = 'badge badge-validated';
+        badgeText = '◆ validated (pass)';
+      } else {
+        badgeClass = 'badge badge-documented';
+        badgeText = '§ documented';
+      }
+    }
+
+    return (
+      <li class="evidence-row" id={item.id}>
+        <div class="evidence-row-head">
+          <div class="evidence-row-title">
+            <h2>{title}</h2>
+            <div class="evidence-row-sub">
+              <code>{item.id}</code>
+              <span>· Phase {item.phase}</span>
+            </div>
+          </div>
+          <span class={badgeClass}>{badgeText}</span>
+        </div>
+
+        <p class="evidence-row-desc">{desc}</p>
+
+        {rec?.metrics && rec.metrics.length > 0 && (
+          <ul class="metrics-list">
+            {rec.metrics.map((m) => (
+              <li>
+                <span class="metric-name">{m.name}</span>:{' '}
+                <strong>
+                  {m.value} {m.unit}
+                </strong>
+                {m.threshold !== undefined && m.threshold !== null && (
+                  <span class="metric-threshold">
+                    {' '}
+                    ({thresholdLabel}: {m.threshold} {m.unit})
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div class="evidence-row-foot">
+          {rec ? (
+            <dl class="record-details record-details-inline">
+              <div>
+                <dt>{lang === 'vi' ? 'Thời điểm' : 'Captured'}</dt>
+                <dd>
+                  <time datetime={rec.captured_at}>{rec.captured_at}</time>
+                </dd>
+              </div>
+              {rec.environment && (
+                <div>
+                  <dt>{lang === 'vi' ? 'Môi trường' : 'Environment'}</dt>
+                  <dd>{rec.environment}</dd>
+                </div>
+              )}
+              {commitShort && (
+                <div>
+                  <dt>Commit</dt>
+                  <dd>
+                    <code>{commitShort}</code>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          ) : (
+            <span class="muted-label">
+              {lang === 'vi'
+                ? `Mục tiêu: ${item.expectedStatus}`
+                : `Target tier: ${item.expectedStatus}`}
+            </span>
+          )}
+
+          <div class="evidence-proof">
+            {rec?.run_url ? (
+              <a href={rec.run_url} target="_blank" rel="noopener noreferrer">
+                {lang === 'vi' ? 'Xem Actions run' : 'View Actions run'}
+              </a>
+            ) : rec?.source_url ? (
+              <a href={rec.source_url} target="_blank" rel="noopener noreferrer">
+                {lang === 'vi' ? 'Tài liệu nguồn' : 'Source doc'}
+              </a>
+            ) : (
+              <span class="muted-label">{lang === 'vi' ? 'Chưa có bằng chứng' : 'No evidence yet'}</span>
+            )}
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ul>

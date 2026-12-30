@@ -12,20 +12,22 @@ if str(SCRIPTS_DIR) not in sys.path:
 import validate_evidence  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+VALID_DIR = FIXTURES_DIR / "valid"
+INVALID_DIR = FIXTURES_DIR / "invalid"
 REPO_ROOT = SCRIPTS_DIR.parent
 
 
 @pytest.mark.parametrize(
     "fixture_name",
     [
-        "valid_measured_pass.json",
-        "valid_measured_fail.json",
-        "valid_validated_no_metrics.json",
-        "valid_documented.json",
+        "smoke-e2e-flow.json",
+        "chaos-c2-rabbitmq-down.json",
+        "aws-terraform-mock-test.json",
+        "adr-001-versions.json",
     ],
 )
 def test_valid_fixtures_pass(fixture_name: str) -> None:
-    count, errors = validate_evidence.validate_paths([FIXTURES_DIR / fixture_name])
+    count, errors = validate_evidence.validate_paths([VALID_DIR / fixture_name])
     assert count == 1
     assert errors == [], f"Unexpected errors for {fixture_name}: {errors}"
 
@@ -33,18 +35,22 @@ def test_valid_fixtures_pass(fixture_name: str) -> None:
 @pytest.mark.parametrize(
     ("fixture_name", "expected_snippet"),
     [
-        ("invalid_measured_empty_metrics.json", "should be non-empty"),
-        ("invalid_measured_missing_run_url.json", "'run_url' is a required property"),
-        ("invalid_foreign_run_url.json", "does not match"),
-        ("invalid_bad_captured_at.json", "is not a 'date-time'"),
-        ("invalid_documented_with_result.json", "should not be valid"),
-        ("invalid_documented_with_metrics.json", "should not be valid"),
-        ("invalid_status_not_measured.json", "is not one of"),
-        ("invalid_short_commit.json", "does not match"),
+        ("bad-measured-empty-metrics.json", "should be non-empty"),
+        ("bad-measured-no-run-url.json", "'run_url' is a required property"),
+        ("bad-foreign-run-url.json", "does not match"),
+        ("bad-captured-at-date.json", "is not a 'date-time'"),
+        ("bad-documented-result.json", "should not be valid"),
+        ("bad-documented-metrics.json", "should not be valid"),
+        ("bad-documented-run-url.json", "should not be valid"),
+        ("bad-status-unmeasured.json", "is not one of"),
+        ("bad-short-commit.json", "does not match"),
+        ("bad-nan-metric.json", "NaN"),
+        ("bad-infinity-metric.json", "Infinity"),
+        ("filename-mismatch.json", "must match file name"),
     ],
 )
 def test_invalid_fixtures_fail(fixture_name: str, expected_snippet: str) -> None:
-    count, errors = validate_evidence.validate_paths([FIXTURES_DIR / fixture_name])
+    count, errors = validate_evidence.validate_paths([INVALID_DIR / fixture_name])
     assert count == 1
     assert errors, f"Expected validation error for {fixture_name}, got none"
     joined = "\n".join(errors)
@@ -72,9 +78,7 @@ def test_repo_evidence_dir_has_only_schema_in_phase_0(
 def test_cli_returns_nonzero_on_invalid_fixture(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    exit_code = validate_evidence.main(
-        [str(FIXTURES_DIR / "invalid_bad_captured_at.json")]
-    )
+    exit_code = validate_evidence.main([str(INVALID_DIR / "bad-captured-at-date.json")])
     captured = capsys.readouterr()
     assert exit_code == 1
     assert "date-time" in captured.err

@@ -8,9 +8,12 @@ __pycache__/
 .pytest_cache/
 
 # Node / Astro
-site/node_modules/
+node_modules/
+.astro/
 site/dist/
-site/.astro/
+
+# Fetched evidence branch records (never committed to main)
+evidence/results/
 
 # OS & editor artifacts
 .DS_Store

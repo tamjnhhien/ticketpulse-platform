@@ -112,7 +112,8 @@
         "not": {
           "anyOf": [
             { "required": ["result"] },
-            { "required": ["metrics"] }
+            { "required": ["metrics"] },
+            { "required": ["run_url"] }
           ]
         }
       }

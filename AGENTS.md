@@ -14,7 +14,7 @@ This repository is the Platform/SRE layer for [TicketPulse](https://github.com/t
 2. **Three strict evidence labels, never mixed:**
    - `measured`: measured on a real Kubernetes (`kind`) cluster (requires `run_url`, `commit`, `result`, and non-empty `metrics`).
    - `validated`: statically checked or mocked, e.g., AWS Terraform modules (requires `run_url`, `commit`, `result`; `metrics` optional).
-   - `documented`: documentation/ADR only (requires `source_url`; MUST NOT include `result` or `metrics`).
+   - `documented`: documentation/ADR only (requires `source_url`; MUST NOT include `result`, `metrics`, or `run_url`).
    - Never label the GitHub Pages site as "live" or "production".
 3. **One phase, one branch, one Pull Request.** When a phase is complete, open a single PR into `main`, verify CI, and **STOP**. Never self-merge and never start the next phase before the owner merges.
 4. **Never weaken checks to make CI green.** No `|| true`, no `continue-on-error: true` on verification steps, and no threshold relaxation without an ADR explaining the trade-off. If blocked twice on the same issue, stop and report the exact error logs.

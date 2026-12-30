@@ -132,12 +132,23 @@ export function withBase(subpath: string): string {
   return clean ? `${base}/${clean}` : `${base}/`;
 }
 
+export function shortCommit(commit?: string): string | null {
+  return commit ? commit.slice(0, 7) : null;
+}
+
 export function loadEvidenceRecords(): Map<string, EvidenceRecord> {
   const map = new Map<string, EvidenceRecord>();
-  const evidenceDir = path.resolve(process.cwd(), '..', 'evidence');
+  const evidenceDir = process.env.EVIDENCE_DIR
+    ? path.resolve(process.env.EVIDENCE_DIR)
+    : path.resolve(process.cwd(), '..', 'evidence', 'results');
+
   if (!fs.existsSync(evidenceDir)) {
     return map;
   }
+
+  const schemaPath = path.resolve(process.cwd(), '..', 'evidence', 'schema.json');
+  const knownIds = new Set(EVIDENCE_CATALOG.map((item) => item.id));
+  const files: string[] = [];
 
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -145,15 +156,31 @@ export function loadEvidenceRecords(): Map<string, EvidenceRecord> {
       if (entry.isDirectory()) {
         walk(fullPath);
       } else if (entry.isFile() && entry.name.endsWith('.json')) {
-        if (path.resolve(fullPath) === path.resolve(evidenceDir, 'schema.json')) {
+        if (path.resolve(fullPath) === schemaPath) {
           continue;
         }
-        const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as EvidenceRecord;
-        map.set(parsed.id, parsed);
+        files.push(fullPath);
       }
     }
   };
 
   walk(evidenceDir);
+  files.sort();
+
+  for (const filePath of files) {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as EvidenceRecord;
+    if (!parsed.id || !knownIds.has(parsed.id)) {
+      throw new Error(
+        `Unknown evidence id '${parsed.id ?? '<missing>'}' in ${filePath}: not present in EVIDENCE_CATALOG.`
+      );
+    }
+    if (map.has(parsed.id)) {
+      throw new Error(
+        `Duplicate evidence id '${parsed.id}' found in ${filePath}. Each catalog id may appear only once.`
+      );
+    }
+    map.set(parsed.id, parsed);
+  }
+
   return map;
 }

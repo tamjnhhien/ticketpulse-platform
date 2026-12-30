@@ -10,24 +10,28 @@ Approved by repository owner (`tamjnhhien`) on 2026-12-29 before starting Phase 
 
 1. **Bootstrap order:** The initial commit on `main` contains only a short `README.md` and `LICENSE` (MIT). After creating the public repository, pause briefly so the owner can enable **Settings → Pages → Source: GitHub Actions** before continuing Phase 0 on a feature branch.
 2. **GitHub token `workflow` permission check:** Verify `gh` authentication has `workflow` write access (`gh auth status` / app installation permissions). If missing, ask the owner to run `gh auth refresh -s workflow` themselves; never ask for or accept tokens in chat.
-3. **Conditional evidence schema by `status`:**
+3. **Conditional evidence schema & strict validator rules:**
    - `measured`: requires `run_url`, `commit`, `result`, and `metrics` with at least 1 item (`minItems: 1`).
    - `validated`: requires `run_url`, `commit`, `result`; `metrics` is optional.
-   - `documented`: requires `source_url`; **MUST NOT** contain `result` or `metrics`.
+   - `documented`: requires `source_url`; **MUST NOT** contain `result`, `metrics`, or `run_url`.
    - `run_url` MUST only accept GitHub Actions run URLs belonging to this exact repository (`https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/<numeric-id>`).
    - Enable strict format checking for `captured_at`: `jsonschema` ignores `"format"` by default, so the validator MUST pass `FormatChecker()` and include a negative test with an invalid date/timestamp.
+   - Reject non-standard JSON numeric constants (`NaN`, `Infinity`, `-Infinity`) via `json.loads(..., parse_constant=...)`.
+   - Enforce that each record's `id` matches its filename stem (`<id>.json`).
+   - Never silently drop evidence in the portal build: fail the Astro build if any record has an `id` not in `EVIDENCE_CATALOG` or if two records share the same `id`.
 4. **"Not measured yet" ("Chưa đo") is derived, not a schema status:**
    - The portal derives "Not measured yet" / "Chưa đo" when **no evidence JSON file exists** for an item.
    - Never create fake or placeholder JSON files inside `evidence/`.
    - Store test fixtures under `scripts/tests/fixtures/`, never inside `evidence/`.
    - When zero evidence JSON files exist, the validator MUST succeed (exit 0) and explicitly print `"0 files"`.
-5. **`pages.yml` requirements:**
-   - In Phase 0, trigger on `push` to `main`, `workflow_dispatch`, and `workflow_call`. Add an explicit `TODO` comment: when `e2e.yml` invokes `pages.yml` via `workflow_call` in Phase 1, remove the `push` trigger so a single commit does not deploy twice.
+5. **`evidence` branch layout & `pages.yml` requirements:**
+   - **Fixed `evidence` branch layout:** Every evidence file `<id>.json` lives directly at the **root** of the `evidence` branch (not inside a subdirectory). `scripts/fetch-evidence.sh` fetches root `<id>.json` files into the gitignored `evidence/results/` directory.
+   - Missing `evidence` branch (`git ls-remote --exit-code` exit `2`) exits `0` with an empty `evidence/results/`; any other git/remote error fails with that non-zero exit code; an existing `evidence` branch containing **zero** root `*.json` files fails with exit `1`.
+   - In Phase 0, `pages.yml` triggers on `push` to `main`, `workflow_dispatch`, and `workflow_call`. Add an explicit `TODO` comment: when `e2e.yml` invokes `pages.yml` via `workflow_call` in Phase 1, remove the `push` trigger so a single commit does not deploy twice.
    - Calling workflows (`e2e.yml`) and the called workflow (`pages.yml`) MUST NOT share the same `concurrency.group`, otherwise they block or cancel each other.
-   - Missing `evidence` branch MUST NOT fail the build. Only ignore the specific missing-branch case (`git ls-remote --exit-code --heads origin evidence` returns exit 2); never swallow other git/network errors.
-   - `pages: write` and `id-token: write` permissions MUST be scoped solely to the `deploy` job.
+   - Do **not** call `actions/configure-pages` in the `build` job (`base` is hardcoded in `site/astro.config.mjs`, and `build` stays restricted to `permissions: contents: read`). `pages: write` and `id-token: write` permissions MUST be scoped solely to the `deploy` job.
 6. **Unimplemented Makefile targets:** Targets not yet implemented (`up`, `smoke`, `load`, `chaos`, `down`) MUST print `"chưa có, thuộc Phase N"` and exit with a **non-zero** status code.
-7. **Pinned CI security/lint tools with SHA-256 verification:** `actionlint`, `zizmor`, and `gitleaks` MUST be version-pinned; downloaded binaries MUST be verified against pinned SHA-256 checksums. CI and `make verify` MUST use the exact same pinned versions (via a shared script).
+7. **Pinned CI security/lint tools with SHA-256 verification & locked `uv`:** `actionlint`, `zizmor`, and `gitleaks` MUST be version-pinned; downloaded binaries MUST be verified against pinned SHA-256 checksums. CI and `make verify` MUST use the exact same pinned versions (via `scripts/install-tools.sh`) and both MUST run Python via `uv run --locked` so any `uv.lock` drift fails immediately.
 8. **Static site verification & 404 page:**
    - Include a dedicated `404` page.
    - Verify that every internal link and asset in `site/dist/` resolves to an actual file under base path `/ticketpulse-platform/` — not just a string grep for the base path.

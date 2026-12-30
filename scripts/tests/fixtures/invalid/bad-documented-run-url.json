@@ -1,0 +1,7 @@
+{
+  "id": "bad-documented-run-url",
+  "status": "documented",
+  "captured_at": "2026-12-29T17:00:00Z",
+  "source_url": "https://github.com/tamjnhhien/ticketpulse-platform/blob/main/docs/adr/001-versions.md",
+  "run_url": "https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/123456789"
+}
