@@ -1,0 +1,9 @@
+{
+  "id": "bad-captured-at-date",
+  "status": "validated",
+  "result": "pass",
+  "captured_at": "2027-02-30T25:99:00Z",
+  "commit": "209cdc6eab99fc23bb7078b901a82fb994a7a80e",
+  "run_url": "https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/123456789",
+  "environment": "terraform test"
+}

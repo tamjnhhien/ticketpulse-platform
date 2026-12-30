@@ -1,0 +1,79 @@
+name: Pages
+
+on:
+  # TODO (Phase 1): remove the `push` trigger once `e2e.yml` invokes `pages.yml`
+  # via `workflow_call` so a single commit on `main` does not deploy twice.
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Note: Concurrency is scoped to separate job-level groups (`pages-build-*` and `pages-deploy`).
+# Calling workflows (such as `e2e.yml`) MUST use their own distinct concurrency group so caller
+# and callee never block or cancel each other.
+
+jobs:
+  build:
+    name: Build Astro portal
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-build-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch evidence branch records if branch exists
+        run: ./scripts/fetch-evidence.sh evidence/results origin
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: true
+          cache-dependency-glob: "scripts/uv.lock"
+
+      - name: Validate evidence files before build
+        run: uv run --project scripts --locked python scripts/validate_evidence.py evidence/results
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23.5"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install site dependencies
+        run: npm --prefix site ci --no-audit --no-fund
+
+      - name: Build Astro site
+        run: npm --prefix site run build
+
+      - name: Verify built dist internal links, assets, and 404.html
+        run: uv run --project scripts --locked python scripts/verify_site_dist.py site/dist --base /ticketpulse-platform
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write # Required to publish static artifact to GitHub Pages
+      id-token: write # Required for GitHub Pages OIDC deployment attestation
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

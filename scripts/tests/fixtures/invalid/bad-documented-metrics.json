@@ -1,0 +1,13 @@
+{
+  "id": "bad-documented-metrics",
+  "status": "documented",
+  "captured_at": "2026-12-29T17:00:00Z",
+  "source_url": "https://github.com/tamjnhhien/ticketpulse-platform/blob/main/docs/adr/001-versions.md",
+  "metrics": [
+    {
+      "name": "fake_metric",
+      "value": 1,
+      "unit": "count"
+    }
+  ]
+}

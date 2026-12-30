@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamjnhhien.github.io/ticketpulse-platform/evidence/schema.json",
+  "title": "TicketPulse Platform Evidence Record",
+  "description": "Conditional JSON Schema for evidence published to the TicketPulse Platform portal. 'Not measured yet' ('Chưa đo') is derived when no file exists and is never a valid status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "status", "captured_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+      "description": "Stable kebab-case identifier for the check or drill."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["measured", "validated", "documented"],
+      "description": "Verification tier: measured (real cluster), validated (static/mock), or documented (ADR/design only)."
+    },
+    "result": {
+      "type": "string",
+      "enum": ["pass", "fail"],
+      "description": "Outcome of the check. Failing runs are published as evidence."
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp when the evidence was captured."
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-character lowercase Git commit SHA."
+    },
+    "run_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://github\\.com/tamjnhhien/ticketpulse-platform/actions/runs/[0-9]+(/attempts/[0-9]+)?$",
+      "description": "GitHub Actions workflow run URL belonging exclusively to tamjnhhien/ticketpulse-platform."
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://.+",
+      "description": "Reference URL (e.g., ADR, doc, or vendor pricing page) for documented evidence."
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Execution environment description (e.g., 'kind, GitHub-hosted runner')."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional short human-readable summary."
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "value", "unit"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": ["number", "null"]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "measured" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["id", "status", "captured_at", "commit", "run_url", "environment", "result", "metrics"],
+        "properties": {
+          "metrics": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "validated" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["id", "status", "captured_at", "commit", "run_url", "environment", "result"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "documented" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["id", "status", "captured_at", "source_url"],
+        "not": {
+          "anyOf": [
+            { "required": ["result"] },
+            { "required": ["metrics"] },
+            { "required": ["run_url"] }
+          ]
+        }
+      }
+    }
+  ]
+}

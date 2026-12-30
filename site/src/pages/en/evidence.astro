@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EvidenceCatalogList from '../../components/EvidenceCatalogList.astro';
+import { withBase } from '../../lib/evidence';
+---
+
+<BaseLayout
+  title="Evidence — TicketPulse Platform"
+  description="Evidence contract and verification catalog for TicketPulse Platform."
+  lang="en"
+  altHref={withBase('evidence/')}
+  altLabel="VI"
+>
+  <section class="hero">
+    <h1>Evidence Contract &amp; Catalog</h1>
+    <p>
+      Only three schema labels exist: <code>measured</code>, <code>validated</code>, and{' '}
+      <code>documented</code>. <strong>Not measured yet</strong> is derived whenever no CI-generated
+      evidence file exists — placeholder JSON files are never committed.
+    </p>
+  </section>
+
+  <EvidenceCatalogList lang="en" />
+
+  <p class="back-link">
+    <a href={withBase('en/')}>← Back to overview</a>
+  </p>
+</BaseLayout>

@@ -1,0 +1,18 @@
+{
+  "id": "chaos-c2-rabbitmq-down",
+  "status": "measured",
+  "result": "fail",
+  "captured_at": "2027-01-02T12:30:00Z",
+  "commit": "209cdc6eab99fc23bb7078b901a82fb994a7a80e",
+  "run_url": "https://github.com/tamjnhhien/ticketpulse-platform/actions/runs/987654321",
+  "environment": "kind, GitHub-hosted runner",
+  "summary": "Expected failure demonstrating lost order.paid messages without transactional outbox.",
+  "metrics": [
+    {
+      "name": "paid_orders_without_tickets",
+      "value": 14,
+      "unit": "orders",
+      "threshold": 0
+    }
+  ]
+}

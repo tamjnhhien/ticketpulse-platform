@@ -1,0 +1,23 @@
+# Downloaded pinned CLI binaries
+.tools/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Astro
+node_modules/
+.astro/
+site/dist/
+
+# Fetched evidence branch records (never committed to main)
+evidence/results/
+
+# OS & editor artifacts
+.DS_Store
+*.swp
+.env
+.env.*
+!.env.example
