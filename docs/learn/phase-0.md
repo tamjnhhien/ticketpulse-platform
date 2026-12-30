@@ -92,7 +92,7 @@ git config --local --list | grep -E '^user\.(name|email)='
 ```bash
 make verify
 ```
-- **Output mong đợi:** Chạy lần lượt 6 bước (`actionlint`, `zizmor`, `gitleaks`, `Astro portal build`, `dist internal links and assets check`, `evidence validation & full test suite` với `uv run --project scripts --locked`), kết thúc bằng `30 passed` và mã thoát `0`.
+- **Output mong đợi:** Chạy lần lượt 6 bước (`actionlint`, `zizmor`, `gitleaks`, `Astro portal build`, `dist internal links and assets check`, `evidence validation & full test suite` với `uv run --project scripts --locked`), kết thúc bằng `31 passed` và mã thoát `0`.
 - **Cách đọc:** Nếu bất kỳ bước nào sai hoặc `scripts/uv.lock` lệch `pyproject.toml`, `make` dừng ngay với mã thoát khác 0; không có bước nào nuốt lỗi bằng `|| true`.
 
 ### Lệnh 3: Xác minh validator chấp nhận thư mục `evidence/` rỗng ở Phase 0
@@ -200,7 +200,7 @@ Bạn thêm một liên kết mới trong `site/src/layouts/BaseLayout.astro` tr
 ### Câu 4: Khi `e2e.yml` (ở Phase 1+) gọi `pages.yml` qua `workflow_call`, những cái bẫy nào đã được xử lý sẵn ngay từ Phase 0?
 - **Tiếng Việt:** Có ba cái bẫy đã xử lý sẵn:
   1. **Trùng `concurrency.group`:** `pages.yml` tách concurrency riêng ở mức job (`pages-build-${{ github.ref }}` và `pages-deploy`) để không bao giờ tự chặn hoặc hủy lẫn nhau với workflow gọi (`e2e.yml`).
-  2. **Tải nhánh `evidence` an toàn qua `scripts/fetch-evidence.sh`:** Nhánh `evidence` thống nhất lưu `<id>.json` ở gốc nhánh. Script chỉ coi mã thoát `2` của `git ls-remote --exit-code` là "chưa có nhánh" (`exit 0`); lỗi remote hỏng sẽ fail với đúng mã lỗi git, và nhánh đã tồn tại mà không có file `.json` nào ở gốc cũng fail (`exit 1`) — cả 4 trường hợp đều có test tự động bằng repo Git tạm.
+  2. **Tải nhánh `evidence` an toàn qua `scripts/fetch-evidence.sh`:** Nhánh `evidence` thống nhất lưu `<id>.json` ở gốc nhánh. Script chỉ coi mã thoát `2` của `git ls-remote --exit-code` là "chưa có nhánh" (`exit 0`); lỗi remote hỏng sẽ fail với đúng mã lỗi git, và nhánh đã tồn tại mà không có file `.json` nào ở gốc cũng fail (`exit 1`) — cả 5 kịch bản (kể cả gọi qua remote tên `origin` như trong `pages.yml`) đều có test tự động bằng repo Git tạm.
   3. **Tránh deploy hai lần & giới hạn `GITHUB_TOKEN`:** Push bằng `GITHUB_TOKEN` sang nhánh `evidence` không kích hoạt workflow khác nên Phase 1 `e2e.yml` sẽ gọi thẳng `pages.yml` qua `workflow_call` và bỏ trigger `push: [main]` (đã ghi `TODO`).
 - **English:** Three real-world GitHub Actions pitfalls are handled from Phase 0:
   1. **Shared `concurrency.group` deadlock/cancellation:** `pages.yml` scopes distinct job-level concurrency groups (`pages-build-${{ github.ref }}` and `pages-deploy`) so caller (`e2e.yml`) and callee never block or cancel each other.

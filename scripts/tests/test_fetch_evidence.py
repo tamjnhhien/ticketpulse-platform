@@ -35,10 +35,11 @@ def _init_bare_repo_with_main(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def test_fetch_evidence_missing_branch_exits_zero(tmp_path: Path) -> None:
-    bare, _ = _init_bare_repo_with_main(tmp_path)
+    bare, work = _init_bare_repo_with_main(tmp_path)
     dest = tmp_path / "out"
     res = subprocess.run(
         [str(FETCH_SCRIPT), str(dest), str(bare)],
+        cwd=work,
         capture_output=True,
         text=True,
     )
@@ -55,10 +56,35 @@ def test_fetch_evidence_copies_root_json_files(tmp_path: Path) -> None:
     _git(work, "add", "smoke-e2e-flow.json")
     _git(work, "commit", "-m", "add smoke evidence")
     _git(work, "push", "origin", "evidence")
+    _git(work, "checkout", "main")
 
     dest = tmp_path / "out"
     res = subprocess.run(
         [str(FETCH_SCRIPT), str(dest), str(bare)],
+        cwd=work,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, f"stderr: {res.stderr}\nstdout: {res.stdout}"
+    fetched = dest / "smoke-e2e-flow.json"
+    assert fetched.is_file()
+    assert '"smoke-e2e-flow"' in fetched.read_text(encoding="utf-8")
+
+
+def test_fetch_evidence_copies_root_json_files_via_origin_remote(tmp_path: Path) -> None:
+    bare, work = _init_bare_repo_with_main(tmp_path)
+    _git(work, "checkout", "--orphan", "evidence")
+    _git(work, "rm", "-rf", ".")
+    (work / "smoke-e2e-flow.json").write_text('{"id": "smoke-e2e-flow"}\n', encoding="utf-8")
+    _git(work, "add", "smoke-e2e-flow.json")
+    _git(work, "commit", "-m", "add smoke evidence")
+    _git(work, "push", "origin", "evidence")
+    _git(work, "checkout", "main")
+
+    dest = tmp_path / "out-origin"
+    res = subprocess.run(
+        [str(FETCH_SCRIPT), str(dest), "origin"],
+        cwd=work,
         capture_output=True,
         text=True,
     )
@@ -76,10 +102,12 @@ def test_fetch_evidence_existing_branch_without_json_fails(tmp_path: Path) -> No
     _git(work, "add", "README.txt")
     _git(work, "commit", "-m", "empty evidence branch")
     _git(work, "push", "origin", "evidence")
+    _git(work, "checkout", "main")
 
     dest = tmp_path / "out"
     res = subprocess.run(
         [str(FETCH_SCRIPT), str(dest), str(bare)],
+        cwd=work,
         capture_output=True,
         text=True,
     )
@@ -87,10 +115,12 @@ def test_fetch_evidence_existing_branch_without_json_fails(tmp_path: Path) -> No
 
 
 def test_fetch_evidence_broken_remote_fails(tmp_path: Path) -> None:
+    _, work = _init_bare_repo_with_main(tmp_path)
     dest = tmp_path / "out"
     broken_remote = tmp_path / "does-not-exist.git"
     res = subprocess.run(
         [str(FETCH_SCRIPT), str(dest), str(broken_remote)],
+        cwd=work,
         capture_output=True,
         text=True,
     )

@@ -28,15 +28,8 @@ case "${status}" in
     ;;
 esac
 
-tmpdir="$(mktemp -d)"
-cleanup() {
-  rm -rf "${tmpdir}"
-}
-trap cleanup EXIT
-
-git -C "${tmpdir}" init --quiet
-git -C "${tmpdir}" fetch --quiet --depth=1 "${REMOTE}" refs/heads/evidence
-git -C "${tmpdir}" archive FETCH_HEAD | tar -x -C "${DEST_DIR}"
+git fetch --quiet --depth=1 "${REMOTE}" refs/heads/evidence
+git archive FETCH_HEAD | tar -x -C "${DEST_DIR}"
 
 json_count="$(find "${DEST_DIR}" -maxdepth 1 -type f -name '*.json' | wc -l | tr -d ' ')"
 if [ "${json_count}" -eq 0 ]; then
